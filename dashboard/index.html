@@ -26,22 +26,39 @@
 <main><div id="loadError" class="error-banner hidden"></div>
   <!-- OVERVIEW -->
   <section class="view active" id="view-overview">
-    <header class="hero"><p class="kicker">INTELLIGENCE OVERVIEW</p><h2>What happened in cyberspace —<br>and what did it mean for diplomacy?</h2>
-    <p class="lede">A research-grade observatory connecting documented cyber incidents, countries, policies and international governance — every record traceable to a public source.</p></header>
-    <div class="stat-grid">
-      <div class="stat"><b id="statTotal" class="skeleton">2,191</b><span>Documented incidents</span></div>
-      <div class="stat"><b id="statCountries" class="skeleton">…</b><span>Target countries</span></div>
-      <div class="stat"><b id="statIndia" class="skeleton">…</b><span>India incidents</span></div>
-      <div class="stat"><b id="statYears" class="skeleton">…</b><span>Coverage span</span></div>
-      <div class="stat"><b id="statTypes" class="skeleton">…</b><span>Incident types</span></div>
-      <div class="stat"><b id="statSources" class="skeleton">…</b><span>Records with source link</span></div>
+    <div class="cc-top"><div><p class="kicker">INTELLIGENCE OVERVIEW · COMMAND CENTER</p><h2 class="cc-title">Global Cyber Diplomacy Intelligence</h2></div>
+    <div class="cc-pill">Dataset · <span id="ccSpan">2000–2026</span> · Evidence-first</div></div>
+    <div class="kpi-row">
+      <div class="kpi"><span class="kpi-ic">◉</span><div><b id="statTotal" class="skeleton">2,191</b><span>Documented incidents</span></div></div>
+      <div class="kpi"><span class="kpi-ic">◎</span><div><b id="statCountries" class="skeleton">…</b><span>Target countries</span></div></div>
+      <div class="kpi gold"><span class="kpi-ic">⬢</span><div><b id="statIndia" class="skeleton">…</b><span>India incidents</span></div></div>
+      <div class="kpi red"><span class="kpi-ic">⬣</span><div><b id="statRansom" class="skeleton">…</b><span>Ransomware incidents</span></div></div>
+      <div class="kpi"><span class="kpi-ic">⌕</span><div><b id="statSources" class="skeleton">…</b><span>Source-linked records</span></div></div>
     </div>
+    <p class="hidden"><span id="statYears"></span><span id="statTypes"></span></p>
+    <div class="cc-grid">
+      <div class="cc-col">
+        <div class="panel cc-panel"><h3>Type distribution radar</h3><div id="radarChart"></div><p class="note">Share of dataset by incident type (real counts).</p></div>
+        <div class="panel cc-panel"><h3>Category share</h3><div id="donutChart"></div><div id="donutLegend" class="legend"></div></div>
+      </div>
+      <div class="cc-col wide">
+        <div class="panel cc-panel"><div class="panel-head"><h3>Global incident map</h3><span class="note">Arcs link most-targeted countries · dots = documented incidents</span></div>
+        <div class="map-wrap"><div class="kpi-stack"><div><b id="stackIndia">…</b><span>India incidents</span></div><div><b id="stackAsia">…</b><span>Asia-targeted</span></div><div><b id="stack2020">…</b><span>Since 2020</span></div><div><b id="stackAttr">…</b><span>With reported attribution</span></div></div><canvas id="arcMap" width="900" height="430"></canvas></div>
+        <div class="legend"><span><i style="background:#10B981"></i>Incident</span><span><i style="background:#D6B56D"></i>Top-country link</span><span><i style="background:#f87171"></i>Ransomware</span></div></div>
+        <div class="panel cc-panel"><h3>Most-targeted countries</h3><div id="topCountries" class="bars"></div>
+        <p class="note">Counts reflect documented incidents in this dataset, not total real-world attacks. Reporting bias exists.</p></div>
+      </div>
+      <div class="cc-col">
+        <div class="panel cc-panel"><h3>Incident trend by year</h3><div id="trendChart"></div></div>
+        <div class="panel cc-panel"><h3>Breakdown by type</h3><div id="typeBars"></div></div>
+        <div class="panel cc-panel"><h3>Top sectors</h3><div id="sectorGauges" class="gauges"></div></div>
+      </div>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Latest documented incidents feed</h3><span class="note">Most recent records in dataset — not a real-time attack feed</span></div><div id="feedTable"></div></div>
     <div class="two-col">
       <div class="panel"><h3>Incidents by type</h3><div id="chartByType" class="bars"></div></div>
       <div class="panel"><h3>Incidents by year</h3><div id="chartByYear" class="bars"></div></div>
     </div>
-    <div class="panel"><h3>Most-targeted countries (from dataset)</h3><div id="topCountries" class="bars"></div>
-    <p class="note">Counts reflect documented/publicly reported incidents in this dataset, not total real-world attacks. Reporting bias exists.</p></div>
     <div class="panel"><h3>Latest documented incidents</h3><div id="latestList" class="list"></div></div>
   </section>
 
@@ -68,7 +85,7 @@
   <section class="view" id="view-countries">
     <header class="hero small"><p class="kicker">03 · COUNTRY INTELLIGENCE</p><h2>Country profiles computed from the dataset</h2>
     <p class="lede">Click a country to filter the Observatory. For national policy documents, see the UNIDIR Cyber Policy Portal in the Research Library.</p></header>
-    <div class="panel"><input id="countrySearch" type="search" placeholder="Search country…"/><div id="countryGrid" class="country-grid"></div></div>
+    <div class="panel"><input id="countrySearch" type="search" placeholder="Search country…"/><div id="countryGrid" class="country-grid"></div></div><div id="countryReport"></div>
   </section>
 
   <!-- RELATIONS -->
