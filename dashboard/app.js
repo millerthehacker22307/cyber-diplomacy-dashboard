@@ -151,10 +151,12 @@ async function load(){
   $("indiaList").innerHTML=[...india].sort((a,b)=>String(b.incident_date).localeCompare(String(a.incident_date))).slice(0,30).map(incidentHtml).join("");
   bindIncidents($("indiaList"));
   cards("agreementCards",AGREEMENTS);cards("governanceCards",GOVERNANCE);cards("libraryCards",LIBRARY);
-  map=L.map("map",{worldCopyJump:true}).setView([22,10],2);
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
-  markers=L.layerGroup().addTo(map);
-  filtered=all;renderObservatory();renderCommandCenter();
+  filtered=all;renderCommandCenter();renderObservatory();
+  if(window.L){try{
+    map=L.map("map",{worldCopyJump:true}).setView([22,10],2);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+    markers=L.layerGroup().addTo(map);renderObservatory();
+  }catch(e){/* map library unavailable — charts and lists above still work */}}
 }
 for(const id of["searchBox","filterCountry","filterType","filterYear"])$(id).addEventListener("input",applyFilters);
 $("filterReset").onclick=()=>{$("searchBox").value="";$("filterCountry").value="";$("filterType").value="";$("filterYear").value="";applyFilters();};
