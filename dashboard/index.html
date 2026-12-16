@@ -1,75 +1,142 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cyber Diplomacy Research Dashboard</title>
-  <meta name="description" content="Publicly documented cyber incidents, policies, CERT cooperation and cybersecurity agreements — every record tied to a public source." />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <header class="topbar">
-    <div>
-      <h1>Cyber Diplomacy Research Dashboard</h1>
-      <p class="subtitle">Publicly documented cyber incidents — every record linked to its public source. Attribution is shown only as publicly reported.</p>
+<html lang="en"><head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CYBER ATLAS — Global Cyber Diplomacy Intelligence Platform</title>
+<meta name="description" content="Evidence-first cyber diplomacy intelligence: 2,191 documented incidents, country intelligence, UN governance, India division. Every record linked to its source."/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="style.css"/>
+</head><body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><div class="orbit">◉</div><h1>CYBER<br>ATLAS</h1><p>Global Cyber Diplomacy<br>Intelligence Platform</p><span class="motto">Observe · Investigate · Understand · Connect</span></div>
+  <nav id="nav">
+    <button data-view="overview" class="active">01 · Intelligence Overview</button>
+    <button data-view="observatory">02 · Incident Observatory</button>
+    <button data-view="countries">03 · Country Intelligence</button>
+    <button data-view="relations">04 · Diplomatic Relations</button>
+    <button data-view="governance">05 · Global Governance</button>
+    <button data-view="india">06 · India Intelligence Division</button>
+    <button data-view="library">07 · Research Library</button>
+    <button data-view="methodology">08 · Methodology</button>
+  </nav>
+  <div class="side-foot"><span id="dataSource">Loading data…</span><p>Evidence-first · AI-assisted research roadmap · Attribution shown only as publicly reported</p></div>
+</aside>
+<main>
+  <!-- OVERVIEW -->
+  <section class="view active" id="view-overview">
+    <header class="hero"><p class="kicker">INTELLIGENCE OVERVIEW</p><h2>What happened in cyberspace —<br>and what did it mean for diplomacy?</h2>
+    <p class="lede">A research-grade observatory connecting documented cyber incidents, countries, policies and international governance — every record traceable to a public source.</p></header>
+    <div class="stat-grid">
+      <div class="stat"><b id="statTotal">–</b><span>Documented incidents</span></div>
+      <div class="stat"><b id="statCountries">–</b><span>Target countries</span></div>
+      <div class="stat"><b id="statIndia">–</b><span>India incidents</span></div>
+      <div class="stat"><b id="statYears">–</b><span>Coverage span</span></div>
+      <div class="stat"><b id="statTypes">–</b><span>Incident types</span></div>
+      <div class="stat"><b id="statSources">–</b><span>Records with source link</span></div>
     </div>
-    <div class="source-badge" id="dataSource">Loading data…</div>
-  </header>
+    <div class="two-col">
+      <div class="panel"><h3>Incidents by type</h3><div id="chartByType" class="bars"></div></div>
+      <div class="panel"><h3>Incidents by year</h3><div id="chartByYear" class="bars"></div></div>
+    </div>
+    <div class="panel"><h3>Most-targeted countries (from dataset)</h3><div id="topCountries" class="bars"></div>
+    <p class="note">Counts reflect documented/publicly reported incidents in this dataset, not total real-world attacks. Reporting bias exists.</p></div>
+    <div class="panel"><h3>Latest documented incidents</h3><div id="latestList" class="list"></div></div>
+  </section>
 
-  <main>
-    <section class="stat-grid" aria-label="Summary statistics">
-      <div class="stat-card"><span class="stat-value" id="statTotal">–</span><span class="stat-label">Incidents tracked</span></div>
-      <div class="stat-card"><span class="stat-value" id="statCountries">–</span><span class="stat-label">Target countries</span></div>
-      <div class="stat-card"><span class="stat-value" id="statTypes">–</span><span class="stat-label">Incident types</span></div>
-      <div class="stat-card"><span class="stat-value" id="statYears">–</span><span class="stat-label">Year span</span></div>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Incident map</h2>
-        <div class="filters">
-          <label>Country
-            <select id="filterCountry"><option value="">All countries</option></select>
-          </label>
-          <label>Type
-            <select id="filterType"><option value="">All types</option></select>
-          </label>
-          <label>Year
-            <select id="filterYear"><option value="">All years</option></select>
-          </label>
-          <button id="filterReset" type="button">Reset</button>
-        </div>
+  <!-- OBSERVATORY -->
+  <section class="view" id="view-observatory">
+    <header class="hero small"><p class="kicker">02 · INCIDENT OBSERVATORY</p><h2>Search 2,191 documented incidents</h2></header>
+    <div class="panel">
+      <div class="filters">
+        <input id="searchBox" type="search" placeholder="Search title, organisation, country, actor…"/>
+        <select id="filterCountry"><option value="">All countries</option></select>
+        <select id="filterType"><option value="">All types</option></select>
+        <select id="filterYear"><option value="">All years</option></select>
+        <button id="filterReset">Reset</button>
       </div>
-      <div id="map" role="application" aria-label="World map of cyber incidents"></div>
-      <p class="map-note" id="mapNote"></p>
-    </section>
+      <div id="map"></div><p class="note" id="mapNote"></p>
+    </div>
+    <div class="panel"><div class="panel-head"><h3>Incident timeline</h3><span id="listCount"></span></div>
+      <div id="incidentList" class="list"></div>
+      <button id="loadMore" class="gold-btn">Load more</button>
+    </div>
+  </section>
 
-    <section class="two-col">
-      <div class="panel">
-        <h2>Incidents by type</h2>
-        <div id="chartByType" class="bar-chart"></div>
-      </div>
-      <div class="panel">
-        <h2>Incidents by year</h2>
-        <div id="chartByYear" class="bar-chart"></div>
-      </div>
-    </section>
+  <!-- COUNTRIES -->
+  <section class="view" id="view-countries">
+    <header class="hero small"><p class="kicker">03 · COUNTRY INTELLIGENCE</p><h2>Country profiles computed from the dataset</h2>
+    <p class="lede">Click a country to filter the Observatory. For national policy documents, see the UNIDIR Cyber Policy Portal in the Research Library.</p></header>
+    <div class="panel"><input id="countrySearch" type="search" placeholder="Search country…"/><div id="countryGrid" class="country-grid"></div></div>
+  </section>
 
-    <section class="panel">
-      <div class="panel-head">
-        <h2>Incident timeline</h2>
-        <span class="count-label" id="listCount"></span>
-      </div>
-      <div id="incidentList" class="incident-list"></div>
-    </section>
-  </main>
+  <!-- RELATIONS -->
+  <section class="view" id="view-relations">
+    <header class="hero small"><p class="kicker">04 · DIPLOMATIC RELATIONS</p><h2>Agreements &amp; cooperation frameworks</h2></header>
+    <div class="cards" id="agreementCards"></div>
+  </section>
 
-  <footer>
-    <p>Research and educational use. Incident facts remain the property of their public sources, linked on every record. Attribution status reflects public reporting only (<em>confirmed / attributed / suspected / unknown / disputed</em>) and is not a finding of this dashboard.</p>
-  </footer>
+  <!-- GOVERNANCE -->
+  <section class="view" id="view-governance">
+    <header class="hero small"><p class="kicker">05 · GLOBAL GOVERNANCE</p><h2>UN cyber governance &amp; international law</h2></header>
+    <div class="cards" id="governanceCards"></div>
+    <div class="panel"><h3>The 11 voluntary norms of responsible State behaviour (UN GGE, 2015)</h3>
+    <ol class="norms">
+      <li>States should cooperate to develop measures to increase stability and security in ICT use.</li>
+      <li>In case of ICT incidents, states should consider relevant information, context and consequences.</li>
+      <li>States should not knowingly allow their territory to be used for internationally wrongful acts using ICTs.</li>
+      <li>States should consider how best to cooperate to exchange information and assist each other.</li>
+      <li>States should respect human rights and fundamental freedoms in ensuring secure ICT use.</li>
+      <li>A state should not conduct or knowingly support ICT activity contrary to international law that intentionally damages critical infrastructure.</li>
+      <li>States should take appropriate measures to protect their own critical infrastructure from ICT threats.</li>
+      <li>States should respond to appropriate requests for assistance from another state whose critical infrastructure is subject to malicious ICT acts.</li>
+      <li>States should take reasonable steps to ensure the integrity of the supply chain.</li>
+      <li>States should encourage responsible reporting of ICT vulnerabilities and share associated information.</li>
+      <li>States should not conduct or knowingly support activity to harm the information systems of authorised emergency response teams (CERTs/CSIRTs).</li>
+    </ol>
+    <p class="note">Paraphrased summary — read the authoritative text in the UN GGE 2015 report (A/70/174), linked in the Research Library. Norms are voluntary and non-binding.</p></div>
+  </section>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="app.js"></script>
-</body>
-</html>
+  <!-- INDIA -->
+  <section class="view" id="view-india">
+    <header class="hero small"><p class="kicker">06 · INDIA INTELLIGENCE DIVISION</p><h2>India: incidents, institutions &amp; diplomacy</h2>
+    <p class="lede" id="indiaSummary">Loading India data…</p></header>
+    <div class="two-col">
+      <div class="panel"><h3>India incidents by type</h3><div id="indiaByType" class="bars"></div></div>
+      <div class="panel"><h3>India incidents by year</h3><div id="indiaByYear" class="bars"></div></div>
+    </div>
+    <div class="panel"><h3>National institutions (official)</h3><div class="cards" id="indiaInstitutions"></div></div>
+    <div class="panel"><h3>India incident records</h3><div id="indiaList" class="list"></div></div>
+  </section>
+
+  <!-- LIBRARY -->
+  <section class="view" id="view-library">
+    <header class="hero small"><p class="kicker">07 · RESEARCH LIBRARY</p><h2>Primary sources &amp; research databases</h2></header>
+    <div class="cards" id="libraryCards"></div>
+  </section>
+
+  <!-- METHODOLOGY -->
+  <section class="view" id="view-methodology">
+    <header class="hero small"><p class="kicker">08 · METHODOLOGY</p><h2>Evidence model &amp; limitations</h2></header>
+    <div class="panel prose">
+      <h3>Source classification</h3>
+      <table><tr><th>Level</th><th>Classification</th><th>Example</th></tr>
+      <tr><td><b class="lvl A">A</b></td><td>Primary official source</td><td>Government statement, UN document, regulator filing</td></tr>
+      <tr><td><b class="lvl B">B</b></td><td>Established institutional source</td><td>EuRepoC, ENISA, UNIDIR</td></tr>
+      <tr><td><b class="lvl C">C</b></td><td>Reputable secondary reporting</td><td>Established news / reference works (e.g. Wikipedia lists)</td></tr>
+      <tr><td><b class="lvl D">D</b></td><td>Unverified or disputed material</td><td>Unconfirmed public claim</td></tr></table>
+      <p>Levels describe source provenance, not an automatic truth score. Even official statements can contain disputed claims.</p>
+      <h3>Attribution principle</h3>
+      <p>An incident being <em>attributed</em> to an actor or country is not the same as that responsibility being independently established. CYBER ATLAS shows attribution status only as publicly reported (<em>alleged / attributed / suspected / confirmed / disputed / unknown</em>) and never assigns state responsibility from IP addresses or infrastructure location.</p>
+      <h3>Dataset</h3>
+      <p>2,191 documented incidents (2000–2026) compiled from EuRepoC (European Repository of Cyber Incidents), Wikipedia's List of data breaches, and curated major incidents — each row keeps its source link. Bulk-imported rows use country-centroid map pins (not exact cities); breach rows documented by year only are dated 1 January of that year. Counts reflect public documentation, not total real-world activity; reporting and language bias exist.</p>
+      <h3>Roadmap</h3>
+      <p>Phase 1 (this release): observatory, country &amp; India intelligence, governance, relations, library. Next: PostgreSQL + PostGIS evidence/claims model, country policy profiles (UNIDIR-referenced), and the ATLAS evidence-linked AI research assistant with citation validation.</p>
+    </div>
+  </section>
+  <footer>CYBER ATLAS · Research &amp; educational use · Incident facts remain the property of their public sources, linked on every record.</footer>
+</main>
+</div>
+<div id="modal" class="modal hidden"><div class="modal-box"><button id="modalClose">✕</button><div id="modalBody"></div></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body></html>

@@ -1,8 +1,18 @@
-# Cyber Diplomacy Research Dashboard
+# CYBER ATLAS — Global Cyber Diplomacy Intelligence Platform
 
-A research dashboard for tracking publicly documented cyber incidents,
-international cyber policies, CERT-to-CERT cooperation, and cybersecurity
-agreements — with every record tied to a public source.
+**Live: https://cyber-diplomacy-dashboard.vercel.app**
+
+Observe. Investigate. Understand. Connect.
+
+Evidence-first platform connecting 2,191 documented cyber incidents
+(2000–2026), country intelligence, diplomatic relations, UN global
+governance, an India Intelligence Division, and a research library —
+every record traceable to a public source, with A–D source
+classification and attribution shown only as publicly reported.
+
+Phase 1 divisions: Intelligence Overview · Incident Observatory ·
+Country Intelligence · Diplomatic Relations · Global Governance ·
+India Intelligence Division · Research Library · Methodology.
 
 > **Status: v1 complete (December 2026).** The FastAPI backend, PostgreSQL
 > schema, seed-data ingestion, and the web dashboard (world map, timeline,
