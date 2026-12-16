@@ -1,0 +1,7 @@
+# Cyber Diplomacy Research Dashboard — Python dependencies
+fastapi
+uvicorn
+psycopg2-binary
+requests
+pydantic
+python-dotenv

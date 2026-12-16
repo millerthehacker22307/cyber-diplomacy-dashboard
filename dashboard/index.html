@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Diplomacy Research Dashboard</title>
+  <meta name="description" content="Publicly documented cyber incidents, policies, CERT cooperation and cybersecurity agreements — every record tied to a public source." />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>Cyber Diplomacy Research Dashboard</h1>
+      <p class="subtitle">Publicly documented cyber incidents — every record linked to its public source. Attribution is shown only as publicly reported.</p>
+    </div>
+    <div class="source-badge" id="dataSource">Loading data…</div>
+  </header>
+
+  <main>
+    <section class="stat-grid" aria-label="Summary statistics">
+      <div class="stat-card"><span class="stat-value" id="statTotal">–</span><span class="stat-label">Incidents tracked</span></div>
+      <div class="stat-card"><span class="stat-value" id="statCountries">–</span><span class="stat-label">Target countries</span></div>
+      <div class="stat-card"><span class="stat-value" id="statTypes">–</span><span class="stat-label">Incident types</span></div>
+      <div class="stat-card"><span class="stat-value" id="statYears">–</span><span class="stat-label">Year span</span></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Incident map</h2>
+        <div class="filters">
+          <label>Country
+            <select id="filterCountry"><option value="">All countries</option></select>
+          </label>
+          <label>Type
+            <select id="filterType"><option value="">All types</option></select>
+          </label>
+          <label>Year
+            <select id="filterYear"><option value="">All years</option></select>
+          </label>
+          <button id="filterReset" type="button">Reset</button>
+        </div>
+      </div>
+      <div id="map" role="application" aria-label="World map of cyber incidents"></div>
+      <p class="map-note" id="mapNote"></p>
+    </section>
+
+    <section class="two-col">
+      <div class="panel">
+        <h2>Incidents by type</h2>
+        <div id="chartByType" class="bar-chart"></div>
+      </div>
+      <div class="panel">
+        <h2>Incidents by year</h2>
+        <div id="chartByYear" class="bar-chart"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Incident timeline</h2>
+        <span class="count-label" id="listCount"></span>
+      </div>
+      <div id="incidentList" class="incident-list"></div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Research and educational use. Incident facts remain the property of their public sources, linked on every record. Attribution status reflects public reporting only (<em>confirmed / attributed / suspected / unknown / disputed</em>) and is not a finding of this dashboard.</p>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
