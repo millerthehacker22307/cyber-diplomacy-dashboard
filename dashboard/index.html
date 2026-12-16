@@ -4,7 +4,7 @@
 <title>CYBER ATLAS — Global Cyber Diplomacy Intelligence Platform</title>
 <meta name="description" content="Evidence-first cyber diplomacy intelligence: 2,191 documented incidents, country intelligence, UN governance, India division. Every record linked to its source."/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-<link rel="stylesheet" href="style.css"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"/>
 </head><body>
 <div class="shell">
 <aside class="sidebar">
@@ -17,22 +17,24 @@
     <button data-view="governance">05 · Global Governance</button>
     <button data-view="india">06 · India Intelligence Division</button>
     <button data-view="library">07 · Research Library</button>
-    <button data-view="methodology">08 · Methodology</button>
+    <button data-view="scorecard">08 · Country Scorecard</button>
+    <button data-view="simulation">09 · Simulation Lab</button>
+    <button data-view="methodology">10 · Methodology</button>
   </nav>
   <div class="side-foot"><span id="dataSource">Loading data…</span><p>Evidence-first · AI-assisted research roadmap · Attribution shown only as publicly reported</p></div>
 </aside>
-<main>
+<main><div id="loadError" class="error-banner hidden"></div>
   <!-- OVERVIEW -->
   <section class="view active" id="view-overview">
     <header class="hero"><p class="kicker">INTELLIGENCE OVERVIEW</p><h2>What happened in cyberspace —<br>and what did it mean for diplomacy?</h2>
     <p class="lede">A research-grade observatory connecting documented cyber incidents, countries, policies and international governance — every record traceable to a public source.</p></header>
     <div class="stat-grid">
-      <div class="stat"><b id="statTotal">–</b><span>Documented incidents</span></div>
-      <div class="stat"><b id="statCountries">–</b><span>Target countries</span></div>
-      <div class="stat"><b id="statIndia">–</b><span>India incidents</span></div>
-      <div class="stat"><b id="statYears">–</b><span>Coverage span</span></div>
-      <div class="stat"><b id="statTypes">–</b><span>Incident types</span></div>
-      <div class="stat"><b id="statSources">–</b><span>Records with source link</span></div>
+      <div class="stat"><b id="statTotal" class="skeleton">2,191</b><span>Documented incidents</span></div>
+      <div class="stat"><b id="statCountries" class="skeleton">…</b><span>Target countries</span></div>
+      <div class="stat"><b id="statIndia" class="skeleton">…</b><span>India incidents</span></div>
+      <div class="stat"><b id="statYears" class="skeleton">…</b><span>Coverage span</span></div>
+      <div class="stat"><b id="statTypes" class="skeleton">…</b><span>Incident types</span></div>
+      <div class="stat"><b id="statSources" class="skeleton">…</b><span>Records with source link</span></div>
     </div>
     <div class="two-col">
       <div class="panel"><h3>Incidents by type</h3><div id="chartByType" class="bars"></div></div>
@@ -99,7 +101,7 @@
   <!-- INDIA -->
   <section class="view" id="view-india">
     <header class="hero small"><p class="kicker">06 · INDIA INTELLIGENCE DIVISION</p><h2>India: incidents, institutions &amp; diplomacy</h2>
-    <p class="lede" id="indiaSummary">Loading India data…</p></header>
+    <p class="lede" id="indiaSummary">India observatory: documented incidents, national institutions and cyber diplomacy in one division.</p><div class="stat-grid"><div class="stat"><b id="indiaTotal">80</b><span>India incidents documented</span></div><div class="stat"><b id="indiaShare">–</b><span>Share of global dataset</span></div><div class="stat"><b>4</b><span>National institutions profiled</span></div><div class="stat"><b>MEA</b><span>Cyber Diplomacy Division</span></div></div></header>
     <div class="two-col">
       <div class="panel"><h3>India incidents by type</h3><div id="indiaByType" class="bars"></div></div>
       <div class="panel"><h3>India incidents by year</h3><div id="indiaByYear" class="bars"></div></div>
@@ -114,6 +116,24 @@
     <div class="cards" id="libraryCards"></div>
   </section>
 
+  <section class="view" id="view-scorecard">
+    <header class="hero small"><p class="kicker">08 · COUNTRY SCORECARD</p><h2>Documentation scorecard — transparent, not a ranking</h2>
+    <p class="lede">This is <b>not</b> an official country ranking and does not measure national cybersecurity strength. It only summarises how much documented incident data this dataset holds per country: score = documented incidents (log-scaled) + type diversity. Higher means more public documentation, which can reflect better reporting — not weaker security.</p></header>
+    <div class="panel"><div id="scorecardList" class="bars"></div><p class="note">Methodology: score = round(60 × log10(incidents+1)/log10(max+1) + 40 × distinct types/12). Global/Unknown excluded. Recompute from the public dataset; no external judgement added.</p></div>
+  </section>
+  <section class="view" id="view-simulation">
+    <header class="hero small"><p class="kicker">09 · SIMULATION LAB</p><h2>Fictional diplomatic scenario</h2>
+    <p class="lede">Training exercise only — all states, incidents and actors below are fictional. No real attribution is implied.</p></header>
+    <div class="panel prose"><h3>Scenario: Port disruption in fictional State A</h3>
+    <p>A fictional ransomware incident disrupts container terminals in State A during trade talks with State B. Technical reporting is incomplete; attribution is <b>not established</b>.</p>
+    <ol class="norms"><li><b>Verify:</b> What primary evidence exists? Separate facts, allegations and analysis.</li>
+    <li><b>Norms:</b> Which of the 11 UN norms could be relevant if a state were involved?</li>
+    <li><b>Response:</b> Draft a measured diplomatic statement that avoids unsupported attribution.</li>
+    <li><b>Cooperation:</b> Which CERT-to-CERT and confidence-building channels would you activate first?</li>
+    <li><b>Escalation control:</b> What would you deliberately <em>not</em> say publicly, and why?</li></ol>
+    <button class="gold-btn" id="simReveal">Reveal facilitator notes</button>
+    <div id="simNotes" class="hidden"><p class="note">Facilitator notes: strong answers cite evidence levels (A–D), invoke norms 3, 6, 8 and 11 conditionally, propose assistance before accusation, and keep a correction-ready public record. Weak answers assign state responsibility from infrastructure location alone.</p></div></div>
+  </section>
   <!-- METHODOLOGY -->
   <section class="view" id="view-methodology">
     <header class="hero small"><p class="kicker">08 · METHODOLOGY</p><h2>Evidence model &amp; limitations</h2></header>

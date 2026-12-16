@@ -72,6 +72,13 @@ function openModal(id){
   <dt>Evidence level</dt><dd><b class="lvl">${lvl}</b> ${esc(lvlName)}</dd>
   <dt>Source</dt><dd><a href="${esc(i.source_url)}" target="_blank" rel="noopener noreferrer">${esc(i.source_name)} ↗</a></dd>
   </dl>
+  <h3>Incident → Diplomatic Consequence pipeline</h3>
+  <div class="pipeline">
+    <div class="pipe"><b>1 · Incident</b>${esc(pretty(i.incident_type))} · ${esc(i.incident_date)}</div><span class="pipe-arrow">→</span>
+    <div class="pipe"><b>2 · Evidence</b>Level ${lvl} — ${esc(lvlName)} (${esc(i.source_name)})</div><span class="pipe-arrow">→</span>
+    <div class="pipe"><b>3 · Attribution claim</b>${esc(i.attribution_status)}${i.attributed_actor?" · "+esc(i.attributed_actor):" · no actor established in dataset"}</div><span class="pipe-arrow">→</span>
+    <div class="pipe"><b>4 · Diplomatic consequence</b>Not documented in this dataset — requires a separate official diplomatic record before any claim is published.</div>
+  </div>
   <p class="disclaimer">Attribution shown is as publicly reported by the linked source. Attribution to an actor or country is not the same as independently established state responsibility. Verify against the primary source before citing.</p>`;
   $("modal").classList.remove("hidden");
 }
@@ -108,7 +115,7 @@ function switchView(name){
 document.querySelectorAll("#nav button").forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 async function load(){
   try{const r=await fetch("/api/incidents");if(!r.ok)throw 0;all=await r.json();$("dataSource").textContent="Live API data";}
-  catch{const r=await fetch("data/incidents.json");all=await r.json();$("dataSource").textContent=`Dataset snapshot · ${all.length.toLocaleString()} incidents`;}
+  catch{const r=await fetch("data/incidents.json");if(!r.ok)throw new Error("snapshot "+r.status);all=await r.json();$("dataSource").textContent=`Dataset snapshot · ${all.length.toLocaleString()} incidents`;}
   const years=all.map(i=>String(i.incident_date).slice(0,4)).filter(Boolean).sort();
   $("statTotal").textContent=all.length.toLocaleString();
   $("statCountries").textContent=new Set(all.map(i=>i.target_country)).size;
@@ -152,4 +159,15 @@ async function load(){
 for(const id of["searchBox","filterCountry","filterType","filterYear"])$(id).addEventListener("input",applyFilters);
 $("filterReset").onclick=()=>{$("searchBox").value="";$("filterCountry").value="";$("filterType").value="";$("filterYear").value="";applyFilters();};
 $("loadMore").onclick=()=>{shown+=50;renderObservatory();};
-document.addEventListener("DOMContentLoaded",load);
+document.addEventListener("DOMContentLoaded",()=>{load().then(()=>{
+  document.querySelectorAll(".skeleton").forEach(e=>e.classList.remove("skeleton"));
+  const india=all.filter(i=>i.target_country==="India");
+  if($("indiaTotal"))$("indiaTotal").textContent=india.length;
+  if($("indiaShare"))$("indiaShare").textContent=(india.length/all.length*100).toFixed(1)+"%";
+  const cc=countBy(all.filter(i=>!["Global","Unknown"].includes(i.target_country)),i=>i.target_country);
+  const max=Math.max(...Object.values(cc));
+  const scores=Object.entries(cc).map(([c,n])=>{const types=new Set(all.filter(i=>i.target_country===c).map(i=>i.incident_type)).size;
+    return[c,Math.round(60*Math.log10(n+1)/Math.log10(max+1)+40*types/12),n,types];}).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  if($("scorecardList"))$("scorecardList").innerHTML=scores.map(([c,sc,n,t])=>`<div class="bar-row"><span>${esc(c)}</span><span class="bar-track"><span class="bar-fill" style="width:${sc}%"></span></span><span class="bar-value">${sc}</span></div><p class="note" style="margin:0 0 8px">${n} documented incidents · ${t} types</p>`).join("");
+}).catch(err=>{const b=$("loadError");b.classList.remove("hidden");b.textContent="Data failed to load — check connection and reload. ("+err.message+")";$("dataSource").textContent="Data failed to load";});});
+document.addEventListener("click",e=>{if(e.target.id==="simReveal")$("simNotes").classList.toggle("hidden");});
