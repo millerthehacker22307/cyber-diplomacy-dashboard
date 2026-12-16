@@ -7,7 +7,7 @@ agreements — with every record tied to a public source.
 > **Status: v1 complete (December 2026).** The FastAPI backend, PostgreSQL
 > schema, seed-data ingestion, and the web dashboard (world map, timeline,
 > filters, charts) are all in this repository and working. The dashboard
-> ships with 105 verified, publicly documented incidents (2000–2025), each
+> ships with 2,191 verified, publicly documented incidents (2000–2026), each
 > carrying its source link. It also runs with **no database at all**: if
 > `DATABASE_URL` is unset, the API serves the seed CSV directly.
 
@@ -54,7 +54,7 @@ public `source_url`.
 ├── requirements.txt            # Python dependencies
 ├── .gitignore
 ├── data/
-│   └── seed_incidents.csv      # 105 verified public incidents with sources
+│   └── seed_incidents.csv      # 2,191 verified public incidents with sources
 ├── app/
 │   ├── __init__.py
 │   ├── db.py                   # PostgreSQL access + seed-CSV fallback
