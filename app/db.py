@@ -18,6 +18,8 @@ public source it came from.
 from __future__ import annotations
 
 import csv
+from functools import lru_cache
+from contextlib import closing
 import os
 from collections import Counter
 from datetime import date, datetime
@@ -119,6 +121,15 @@ def load_seed_incidents(csv_path: Path = SEED_CSV) -> list[dict]:
 # Incidents
 # ---------------------------------------------------------------------------
 
+@lru_cache(maxsize=1)
+def _snapshot(modified_ns: int) -> tuple[dict, ...]:
+    return tuple(sorted(load_seed_incidents(), key=lambda row: row["incident_date"] or "", reverse=True))
+
+
+def _seed():
+    return _snapshot(SEED_CSV.stat().st_mtime_ns)
+
+
 def _matches(incident: dict, filters: dict) -> bool:
     """Python-side filtering for seed-file mode (mirrors the SQL filters)."""
     country = filters.get("country")
@@ -134,7 +145,7 @@ def _matches(incident: dict, filters: dict) -> bool:
     if actor and actor.lower() not in (incident.get("attributed_actor") or "").lower():
         return False
     year = filters.get("year")
-    if year and not str(incident.get("incident_date") or "").startswith(str(year)):
+    if year is not None and str(incident.get("incident_date") or "")[:4] != str(year):
         return False
     return True
 
@@ -161,9 +172,7 @@ def fetch_incidents(
     }
 
     if not using_database():
-        rows = [row for row in load_seed_incidents() if _matches(row, filters)]
-        rows.sort(key=lambda r: r["incident_date"] or "", reverse=True)
-        return rows
+        return [row.copy() for row in _seed() if _matches(row, filters)]
 
     clauses: list[str] = []
     params: list[Any] = []
@@ -177,8 +186,8 @@ def fetch_incidents(
         clauses.append("LOWER(attribution_status) = LOWER(%s)")
         params.append(attribution_status)
     if actor:
-        clauses.append("attributed_actor ILIKE %s")
-        params.append(f"%{actor}%")
+        clauses.append("strpos(lower(attributed_actor), lower(%s)) > 0")
+        params.append(actor)
     if year:
         clauses.append("EXTRACT(YEAR FROM incident_date) = %s")
         params.append(year)
@@ -188,7 +197,7 @@ def fetch_incidents(
         sql += " WHERE " + " AND ".join(clauses)
     sql += " ORDER BY incident_date DESC, id"
 
-    with _connect() as conn, conn.cursor() as cur:
+    with closing(_connect()) as conn, conn.cursor() as cur:
         cur.execute(sql, params)
         return [_clean_row(dict(row)) for row in cur.fetchall()]
 
@@ -196,12 +205,12 @@ def fetch_incidents(
 def fetch_incident(incident_id: int) -> Optional[dict]:
     """Return one incident by id, or None if it does not exist."""
     if not using_database():
-        for row in load_seed_incidents():
+        for row in _seed():
             if row["id"] == incident_id:
-                return row
+                return row.copy()
         return None
 
-    with _connect() as conn, conn.cursor() as cur:
+    with closing(_connect()) as conn, conn.cursor() as cur:
         cur.execute("SELECT * FROM incidents WHERE id = %s", (incident_id,))
         row = cur.fetchone()
         return _clean_row(dict(row)) if row else None
@@ -243,7 +252,7 @@ def fetch_table(table: str) -> list[dict]:
     if not using_database():
         return []
 
-    with _connect() as conn, conn.cursor() as cur:
+    with closing(_connect()) as conn, conn.cursor() as cur:
         cur.execute(f"SELECT * FROM {table} ORDER BY id")  # noqa: S608 - whitelisted
         return [_clean_row(dict(row)) for row in cur.fetchall()]
 
@@ -278,7 +287,7 @@ def upsert_incidents(rows: list[dict]) -> int:
         "updated_at = now()"
     )
 
-    with _connect() as conn, conn.cursor() as cur:
+    with closing(_connect()) as conn, conn.cursor() as cur:
         for row in rows:
             cur.execute(sql, [row.get(field) for field in INCIDENT_FIELDS])
         conn.commit()

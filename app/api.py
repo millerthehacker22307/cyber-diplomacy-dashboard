@@ -15,7 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Response
 from fastapi.staticfiles import StaticFiles
 
 from app import db
@@ -61,22 +61,33 @@ def health() -> dict:
 
 @app.get("/api/incidents")
 def list_incidents(
+    response: Response,
+    q: Optional[str] = Query(None, max_length=250),
+    limit: Optional[int] = Query(None, ge=1, le=5000),
+    offset: int = Query(0, ge=0, le=10000000),
     country: Optional[str] = Query(None, description="Target country (exact, case-insensitive)"),
     type: Optional[str] = Query(None, description="Incident type, e.g. ransomware, wiper, theft"),
-    year: Optional[int] = Query(None, description="Year of the incident date"),
+    year: Optional[int] = Query(None, ge=1000, le=9999, description="Year of the incident date"),
     actor: Optional[str] = Query(None, description="Attributed actor (substring, case-insensitive)"),
     attribution_status: Optional[str] = Query(
         None, description="confirmed | attributed | suspected | unknown | disputed"
     ),
 ) -> list[dict]:
     """List incidents, newest first, with optional filters."""
-    return db.fetch_incidents(
+    rows = db.fetch_incidents(
         country=country,
         type=type,
         year=year,
         actor=actor,
         attribution_status=attribution_status,
     )
+
+    if q:
+        fields = ("title", "target_organisation", "target_country", "attributed_actor", "summary")
+        needle = q.lower()
+        rows = [row for row in rows if needle in " ".join(str(row.get(k) or "") for k in fields).lower()]
+    response.headers["X-Total-Count"] = str(len(rows))
+    return rows[offset:offset + limit if limit else None]
 
 
 @app.get("/api/incidents/{incident_id}")
