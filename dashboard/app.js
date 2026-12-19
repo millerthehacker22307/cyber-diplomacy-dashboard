@@ -1,6 +1,6 @@
 "use strict";
 /* CYBER ATLAS Phase 1 — evidence-first cyber diplomacy intelligence */
-let all=[],shown=50,filtered=[];
+let all=[],shown=150,filtered=[];
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&#34;").replaceAll("'","&#39;");
 const pretty=t=>String(t||"").replaceAll("_"," ");
@@ -87,7 +87,7 @@ function applyFilters(){
   const q=$("searchBox").value.toLowerCase(),c=$("filterCountry").value,t=$("filterType").value,y=$("filterYear").value;
   filtered=all.filter(i=>(!c||i.target_country===c)&&(!t||i.incident_type===t)&&(!y||String(i.incident_date).startsWith(y))&&
     (!q||[i.title,i.target_organisation,i.target_country,i.attributed_actor,i.summary].join(" ").toLowerCase().includes(q)));
-  shown=50;renderObservatory();
+  shown=150;renderObservatory();
 }
 function renderObservatory(){
   $("listCount").textContent=`${filtered.length.toLocaleString()} incidents`;
@@ -112,6 +112,7 @@ async function load(){
       if(!r.ok)continue;
       const data=await r.json();
       if(!Array.isArray(data)||!data.every(i=>Number.isInteger(i?.id)))continue;
+      addBriefings(data);
       all=data.sort((a,b)=>String(b.incident_date).localeCompare(String(a.incident_date))||a.id-b.id);
       $("dataSource").textContent=path.startsWith("/")?"Incident API":"Local data snapshot";
       break;
@@ -138,7 +139,7 @@ async function load(){
   const iy=countBy(india,i=>String(i.incident_date).slice(0,4));
   $("indiaByYear").innerHTML=Object.entries(iy).sort().map(([l,v])=>`<div class="bar-row"><span>${l}</span><span class="bar-track"><span class="bar-fill" style="width:${Math.round(v/Math.max(...Object.values(iy),1)*100)}%"></span></span><span class="bar-value">${v}</span></div>`).join("");
   cards("indiaInstitutions",INSTITUTIONS);
-  $("indiaList").innerHTML=[...india].sort((a,b)=>String(b.incident_date).localeCompare(String(a.incident_date))).slice(0,30).map(incidentHtml).join("");
+  $("indiaList").innerHTML=[...india].sort((a,b)=>String(b.incident_date).localeCompare(String(a.incident_date))).map(incidentHtml).join("");
   bindIncidents($("indiaList"));
   cards("agreementCards",AGREEMENTS);cards("governanceCards",GOVERNANCE);cards("libraryCards",LIBRARY);
   fill("period",[...new Set(years)].sort().reverse());
@@ -148,7 +149,8 @@ async function load(){
 }
 for(const id of["searchBox","filterCountry","filterType","filterYear"])$(id).addEventListener("input",applyFilters);
 $("filterReset").onclick=()=>{$("searchBox").value="";$("filterCountry").value="";$("filterType").value="";$("filterYear").value="";applyFilters();};
-$("loadMore").onclick=()=>{shown+=50;renderObservatory();};
+$("loadMore").textContent="Load more cases";
+$("loadMore").onclick=()=>{shown+=150;renderObservatory();};
 document.addEventListener("DOMContentLoaded",()=>{load().then(()=>{
   document.querySelectorAll(".skeleton").forEach(e=>e.classList.remove("skeleton"));
   const india=all.filter(i=>i.target_country==="India");
@@ -210,7 +212,7 @@ function overview(){
  }
  $("history").innerHTML=values.map(([y,v],k)=>`<button aria-label="${y}, ${v} incidents" title="${y} · ${v}" class="${year===y?'chosen':''}" style="height:${Math.max(3,100*v/Math.max(...Object.values(series)))}%">${k%5===0?'<span>'+y+'</span>':''}</button>`).join("");
  [...$("history").children].forEach((el,k)=>el.onclick=()=>{$("period").value=year===values[k][0]?"":values[k][0];overview()});
- $("recent").innerHTML=rows.slice(0,8).map(i=>`<button class="record" data-id="${i.id}"><time>${esc(i.incident_date)}</time><b>${esc(i.title)}</b><span>${esc(i.target_country)}</span><em>${esc(pretty(i.incident_type))}</em>↗</button>`).join("")||"<p>No records available</p>";
+ $("recent").innerHTML=rows.slice(0,32).map(i=>`<button class="record" data-id="${i.id}"><time>${esc(i.incident_date)}</time><b>${esc(i.title)}</b><span>${esc(i.target_country)}</span><em>${esc(pretty(i.incident_type))}</em>↗</button>`).join("")||"<p>No records available</p>";
  $("recent").querySelectorAll("button").forEach(b=>b.onclick=()=>openModal(+b.dataset.id));
  $("export").onclick=()=>download(rows);
 }
@@ -235,7 +237,7 @@ function openCountryReport(name){
   const entities=topEntries(countBy(rows.filter(i=>i.target_organisation),i=>i.target_organisation),10);
   const share=(rows.length/all.length*100).toFixed(1);
   const level=rows.length>=100?"EXTENSIVE":rows.length>=40?"SUBSTANTIAL":rows.length>=15?"MODERATE":"LIMITED";
-  const latest=[...rows].sort((a,b)=>String(b.incident_date).localeCompare(String(a.incident_date))).slice(0,8);
+  const latest=[...rows].sort((a,b)=>String(b.incident_date).localeCompare(String(a.incident_date))).slice(0,25);
   $("countryReport").innerHTML=`<div class="report-grid">
    <div class="panel cc-panel"><p class="kicker">DOCUMENTATION LEVEL</p><div class="rating">${level}</div>
    <p class="note">Based only on documented records in this dataset — <b>not</b> a threat rating or security-strength judgement.</p>
@@ -266,4 +268,23 @@ function openCountryReport(name){
     ctx.fillStyle="rgba(214,181,109,.9)";ctx.shadowColor="#D6B56D";ctx.shadowBlur=8;
     ctx.beginPath();ctx.arc((i.longitude+180)/360*440,(89-i.latitude)/150*260,3.5,0,7);ctx.fill();}
   $("countryReport").scrollIntoView({behavior:"smooth"});
+}
+function addBriefings(records){
+ const briefings=[
+ ['2015-12','Ukraine',49,32,'BlackEnergy power outage','Regional electricity distributors','energy','sabotage','About 230,000 customers lost power for one to six hours.','blackenergy|ukrain.*grid|power grid'],
+ ['2016-12','Ukraine',49,32,'Industroyer disruption in Kyiv','Kyiv electricity grid','energy','sabotage','The outage affected a fifth of Kyiv for about an hour.','industroyer|crashoverride|power grid|kyiv.*power'],
+ ['2017-06','Ukraine',49,32,'NotPetya disruption','Financial, energy and government organisations','multiple','sabotage','The disruption spread from Ukrainian targets to companies elsewhere in Europe.','not.?petya|ex.?petr'],
+ ['2017-10','Ukraine',49,32,'Bad Rabbit transport disruption','Kyiv Metro and Odesa airport','transport','ransomware','Transport operators reported disruption as encrypted systems became unavailable.','bad.?rabbit|odessa airport|odesa airport'],
+ ['2017-10','Global',20,0,'VPNFilter router infections','Households and small businesses','telecommunications','espionage','Infected network equipment put communications at risk of interception.','vpnfilter'],
+ ['2018-02','South Korea',36,128,'Olympic Destroyer at the Winter Games','Pyeongchang Winter Games','sports','sabotage','The UK assessed that the campaign aimed to disrupt the Games by disabling systems.','olympic destroyer|pyeongchang|winter olympic'],
+ ['2018-03','United Kingdom',54,-2,'Attempted compromise of British diplomats','Foreign and Commonwealth Office','government','espionage','The UK reported an attempt to compromise Foreign Office systems. Successful access was not established in the cited account.','foreign and commonwealth|foreign office|\\bfco\\b'],
+ ['2018-04','United Kingdom',54,-2,'Attempted intrusion at DSTL','Defence Science and Technology Laboratory','research','espionage','The UK reported an attempt to access laboratory systems following the Salisbury poisonings.','dstl|defence science|porton down'],
+ ['2019-10-28','Georgia',42,43.5,'Georgian websites and broadcasters disrupted','Hosting providers and broadcasters','media','sabotage','Website defacements affected public agencies, courts and businesses. Several broadcasters lost service.','georgia.*(defac|broadcast|hosting|website)|georgian.*cyber'],
+ ['2020','Japan',36,138,'Tokyo Games targeting','Olympic and Paralympic organisers','sports','espionage','Before postponement, organisers and suppliers faced reconnaissance. The UK report does not establish a successful compromise.','tokyo.*(games|olympic)|2020 olympic']
+ ];
+ const index=records.map(r=>[r.incident_date,[r.title,r.summary,r.target_organisation].join(' ')]);
+ briefings.forEach(([date,target_country,latitude,longitude,title,target_organisation,target_sector,incident_type,impact,pattern],k)=>{
+ if(records.some(r=>r.id===910000+k)||index.some(([d,s])=>d?.startsWith(date.slice(0,4))&&new RegExp(pattern,'i').test(s)))return;
+ records.push({id:910000+k,title,incident_date:date,end_date:null,incident_type,target_country,target_organisation,target_sector,latitude,longitude,summary:impact+' The UK government attributed this activity to Russia’s GRU.',impact,attribution_status:'official',attributed_country:'Russia',attributed_actor:'GRU (UK assessment)',source_name:'UK Government · Foreign, Commonwealth & Development Office, 19 October 2020',source_url:'https://www.gov.uk/government/news/uk-exposes-series-of-russian-cyber-attacks-against-olympic-and-paralympic-games'});
+ });
 }
